@@ -1,9 +1,14 @@
 name: Auto merge dependabot pull requests
-# Dependabotが作成したPRのうち、GitHub Actionsの更新またはメジャーバージョン以外の更新を自動でマージする
+# Dependabotが作成したPRのうち、GitHub Actionsの更新または update-types に挙げた種類の更新を自動でマージする
 # 呼び出し元の必須チェックの後ろから needs で呼ぶこと。並行して呼ぶと、CI が終わる前にマージしようとする
 
 on:
   workflow_call:
+    inputs:
+      update-types:
+        description: 自動でマージする更新の種類（dependabot/fetch-metadata の update-type）の JSON 配列。GitHub Actions の更新はこれに関係なくマージする
+        type: string
+        default: '["version-update:semver-minor", "version-update:semver-patch"]'
 
 jobs:
   automerge-pr:
@@ -19,7 +24,7 @@ jobs:
         id: meta
         uses: dependabot/fetch-metadata@v3 ## dependabotの更新内容を取得（https://github.com/dependabot/fetch-metadata）
       - name: Auto approve and merge
-        if: ${{ steps.meta.outputs.package-ecosystem == 'github_actions' || steps.meta.outputs.update-type != 'version-update:semver-major' }}
+        if: ${{ steps.meta.outputs.package-ecosystem == 'github_actions' || contains(fromJSON(inputs.update-types), steps.meta.outputs.update-type) }}
         run: |
           # リポジトリ設定のAllow GitHub Actions to create and approve pull requestsを有効にしておく必要あり
           gh pr review ${{ github.event.number }} --approve
