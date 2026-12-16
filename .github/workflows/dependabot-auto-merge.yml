@@ -1,5 +1,5 @@
 name: Auto merge dependabot pull requests
-# Dependabotが作成したPRのうち、GitHub Actionsの更新またはパッチバージョンの更新を自動でマージする
+# Dependabotが作成したPRのうち、GitHub Actionsの更新またはメジャーバージョン以外の更新を自動でマージする
 # 呼び出し元の必須チェックの後ろから needs で呼ぶこと。並行して呼ぶと、CI が終わる前にマージしようとする
 
 on:
